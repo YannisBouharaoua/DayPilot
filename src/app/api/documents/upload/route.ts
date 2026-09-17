@@ -7,9 +7,12 @@ import { classifyDocument } from "@/lib/analysis/classification";
 import { saveAnalysis } from "@/lib/analysis/process";
 import { cleanFilename, extractPdfText, MAX_PDF_BYTES } from "@/lib/documents/pdf";
 import { isDemoMode } from "@/lib/tools/registry";
+import { rejectUnsafeMutation } from "@/lib/http/local";
 
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
+  const blocked = rejectUnsafeMutation(request);
+  if (blocked) return blocked;
   try {
     const form = await request.formData();
     const file = form.get("file");

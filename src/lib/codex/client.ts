@@ -71,6 +71,7 @@ export class CodexAppServer extends EventEmitter {
   }
 
   async ready() {
+    if (this.connecting) return this.connecting;
     if (!this.process) {
       this.connecting ??= this.connect().catch((error) => { this.disconnect(error); throw error; });
       await this.connecting;
@@ -108,6 +109,10 @@ export class CodexAppServer extends EventEmitter {
     });
   }
 
+  async startDeviceLogin() {
+    return this.request<{ type: string; loginId: string; verificationUrl: string; userCode: string }>("account/login/start", { type: "chatgptDeviceCode" });
+  }
+
   async models() {
     const result = await this.request<{ data: CodexModel[]; nextCursor: string | null }>("model/list", { limit: 100, includeHidden: false });
     return result.data;
@@ -132,8 +137,8 @@ export class CodexAppServer extends EventEmitter {
     return result.thread.id;
   }
 
-  async resumeThread(threadId: string) {
-    const result = await this.request<{ thread: { id: string } }>("thread/resume", { threadId });
+  async resumeThread(threadId: string, config?: Record<string, unknown>) {
+    const result = await this.request<{ thread: { id: string } }>("thread/resume", { threadId, ...(config ? { config } : {}) });
     return result.thread.id;
   }
 

@@ -8,5 +8,5 @@
 - [x] 6. Expose validated DayPilot tools through MCP.
 - [x] 7. Add Google OAuth, Gmail, and Calendar adapters.
 - [x] 8. Extract and analyze PDFs.
-- [ ] 9. Build daily brief and application pages.
+- [x] 9. Build daily brief and application pages.
 - [ ] 10. Run tests, lint, build, smoke checks, and write docs.

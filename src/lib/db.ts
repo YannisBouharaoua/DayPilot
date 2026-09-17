@@ -1,5 +1,8 @@
+import dotenv from "dotenv";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
+
+dotenv.config({ path: ".env.local" });
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
