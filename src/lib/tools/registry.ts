@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { demoCalendar, demoEmails } from "@/lib/demo/fixtures";
 import { readSchemas } from "./schemas";
 import { actions } from "@/lib/actions/service";
+import { googleReadProvider } from "@/lib/google/read";
 import { parseWriteArguments } from "@/lib/actions/schemas";
 
 export type Email = { id: string; from: string; subject: string; body: string; receivedAt: string };
@@ -26,12 +27,8 @@ const demoProvider: ReadProvider = {
   },
 };
 
-let liveProvider: ReadProvider | null = null;
-export function setLiveReadProvider(provider: ReadProvider) { liveProvider = provider; }
-function provider() {
-  if (isDemoMode()) return demoProvider;
-  if (!liveProvider) throw new Error("Google read provider is not configured");
-  return liveProvider;
+function provider(): ReadProvider {
+  return isDemoMode() ? demoProvider : googleReadProvider;
 }
 
 export function findFreeSlots(start: string, end: string, durationMinutes: number, events: CalendarEvent[]) {

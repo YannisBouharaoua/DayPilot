@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { createApprovalEngine, type StoredAction } from "./engine";
 import { prismaActionRepository } from "./repository";
 import { parseWriteArguments } from "./schemas";
+import { executeApprovedGoogleWrite } from "@/lib/google/write";
 
 async function executeApprovedWrite(action: StoredAction) {
   const parsed = parseWriteArguments(action.toolName, JSON.parse(action.arguments));
@@ -13,7 +14,7 @@ async function executeApprovedWrite(action: StoredAction) {
     } });
   }
   if (process.env.DAYPILOT_DEMO !== "false") return { demo: true, tool: parsed.name, simulated: true };
-  throw new Error("Google is not connected");
+  return executeApprovedGoogleWrite(action.id);
 }
 
 export const actions = createApprovalEngine(prismaActionRepository, executeApprovedWrite);
