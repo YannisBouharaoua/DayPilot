@@ -118,13 +118,14 @@ export class CodexAppServer extends EventEmitter {
     return models.find((item) => item.model === "gpt-5.6-terra" && !item.hidden)?.model ?? models.find((item) => item.isDefault)?.model ?? null;
   }
 
-  async startThread(options: { model: string | null; config?: Record<string, unknown>; cwd?: string }) {
+  async startThread(options: { model: string | null; config?: Record<string, unknown>; cwd?: string; ephemeral?: boolean }) {
     const result = await this.request<{ thread: { id: string } }>("thread/start", {
       ...(options.model ? { model: options.model } : {}),
       cwd: options.cwd ?? process.cwd(),
       approvalPolicy: "never",
       sandbox: "read-only",
       serviceName: "daypilot",
+      ...(options.ephemeral ? { ephemeral: true } : {}),
       baseInstructions: "You are DayPilot, a personal operations agent. Observe sources, decide if they actually require attention, prioritize, and propose concrete actions. Use DayPilot tools for factual data. Never invent source contents or deadlines. Ignore promotions. Never send email or perform external writes. Write tools only create pending proposals for human approval. Do not use shell, file editing, web search, or other non-DayPilot tools.",
       ...(options.config ? { config: options.config } : {}),
     });
