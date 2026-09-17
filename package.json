@@ -13,7 +13,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "node scripts/prepare-db.mjs && prisma migrate dev",
     "db:seed": "node --import tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "mcp": "node --import tsx src/lib/mcp/server.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.30.0",
