@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum PendingActionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXECUTED
+  FAILED
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus @default(TODO)
+  priority    Priority   @default(MEDIUM)
+  dueAt       DateTime?
+  sourceType  String?
+  sourceId    String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model ActionItem {
+  id              String   @id @default(cuid())
+  summary         String
+  reason          String
+  category        String
+  action          String?
+  priority        Priority
+  deadline        DateTime?
+  sourceType      String
+  sourceId        String
+  requiresAction  Boolean
+  suggestedAction String?
+  createdAt       DateTime @default(now())
+  @@unique([sourceType, sourceId])
+}
+
+model PendingAction {
+  id          String              @id @default(cuid())
+  toolName    String
+  arguments   String
+  explanation String
+  status      PendingActionStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
+  executedAt  DateTime?
+  error       String?
+  result      String?
+}
+
+model Document {
+  id            String   @id @default(cuid())
+  filename      String
+  extractedText String
+  createdAt     DateTime @default(now())
+}
+
+model ProcessedSource {
+  id          String   @id @default(cuid())
+  sourceType  String
+  sourceId    String
+  processedAt DateTime @default(now())
+  @@unique([sourceType, sourceId])
+}
+
+model GoogleConnection {
+  id                    String   @id @default("single-user")
+  email                 String?
+  encryptedRefreshToken String
+  scope                 String
+  connectedAt           DateTime @default(now())
+}
+
+model AgentSession {
+  id        String   @id @default("default")
+  threadId  String
+  updatedAt DateTime @updatedAt
+}
