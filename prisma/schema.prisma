@@ -22,6 +22,7 @@ enum Priority {
 enum PendingActionStatus {
   PENDING
   APPROVED
+  EXECUTING
   REJECTED
   EXECUTED
   FAILED
