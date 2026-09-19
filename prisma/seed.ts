@@ -1,14 +1,13 @@
-import dotenv from "dotenv";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { createPrismaClient } from "../src/lib/db";
 import { demoDocument } from "../src/lib/demo/fixtures";
 
-dotenv.config({ path: ".env.local" });
-const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }) });
+const db = createPrismaClient({ max: 1 });
 
 async function main() {
+  // The local owner: every row in the single-user build belongs to it.
+  await db.user.upsert({ where: { id: "local" }, update: {}, create: { id: "local", name: "Local owner" } });
   await db.document.upsert({ where: { id: demoDocument.id }, update: {}, create: {
-    id: demoDocument.id,
+    id: demoDocument.id, userId: "local",
     filename: demoDocument.filename,
     extractedText: demoDocument.text,
   } });

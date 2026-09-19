@@ -1,8 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { google } from "googleapis";
+import { gmail as gmailApi } from "@/lib/google/sdk";
 import { db } from "@/lib/db";
 import { encryptToken, oauthClient } from "@/lib/google/oauth";
+import { invalidateGoogleStatus } from "@/lib/status/connections";
+import { currentUserId } from "@/lib/auth/user";
 
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
@@ -16,20 +18,25 @@ export async function GET(request: NextRequest) {
   try {
     const client = oauthClient();
     const { tokens } = await client.getToken(code);
-    const existing = await db.googleConnection.findUnique({ where: { id: "single-user" } });
-    if (!tokens.refresh_token && !existing) throw new Error("Google did not return an offline refresh token");
+    const userId = await currentUserId();
+    const existing = await db.googleConnection.findUnique({ where: { userId } });
+    // Google only returns a refresh token on the first consent (or with prompt=consent).
+    const encryptedRefreshToken = tokens.refresh_token ? encryptToken(tokens.refresh_token) : existing?.encryptedRefreshToken;
+    if (!encryptedRefreshToken) throw new Error("Google did not return an offline refresh token");
     client.setCredentials(tokens);
-    const gmail = google.gmail({ version: "v1", auth: client });
+    const gmail = gmailApi({ version: "v1", auth: client });
     const profile = await gmail.users.getProfile({ userId: "me" });
     await db.googleConnection.upsert({
-      where: { id: "single-user" },
-      create: { encryptedRefreshToken: encryptToken(tokens.refresh_token!), scope: tokens.scope ?? "", email: profile.data.emailAddress },
-      update: { ...(tokens.refresh_token ? { encryptedRefreshToken: encryptToken(tokens.refresh_token) } : {}), scope: tokens.scope ?? existing?.scope ?? "", email: profile.data.emailAddress },
+      where: { userId },
+      create: { userId, encryptedRefreshToken, scope: tokens.scope ?? "", email: profile.data.emailAddress },
+      update: { encryptedRefreshToken, scope: tokens.scope ?? existing?.scope ?? "", email: profile.data.emailAddress },
     });
+    invalidateGoogleStatus(userId);
     const response = redirect("connected");
     response.cookies.delete("daypilot_google_oauth_state");
     return response;
-  } catch {
+  } catch (error) {
+    console.error("[daypilot] Google OAuth callback failed:", error instanceof Error ? error.message : error);
     return redirect("failed");
   }
 }

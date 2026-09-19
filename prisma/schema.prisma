@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 enum TaskStatus {
@@ -20,16 +20,39 @@ enum Priority {
 }
 
 enum PendingActionStatus {
-  PENDING
+  PROPOSED
+  PENDING_APPROVAL
   APPROVED
   EXECUTING
+  COMPLETED
   REJECTED
-  EXECUTED
   FAILED
+}
+
+/// One account. The local build has exactly one row, "local"; hosted builds create one per sign-in.
+model User {
+  id            String            @id @default(cuid())
+  email         String?           @unique
+  name          String?
+  /// Interface language: "fr" (default) or "en".
+  locale        String            @default("fr")
+  createdAt     DateTime          @default(now())
+  tasks         Task[]
+  actionItems   ActionItem[]
+  pendingActions PendingAction[]
+  documents     Document[]
+  processed     ProcessedSource[]
+  google        GoogleConnection?
+  agentSession  AgentSession?
+  conversations Conversation[]
+  devices       Device[]
+  chatgpt       ChatGptConnection?
 }
 
 model Task {
   id          String     @id @default(cuid())
+  userId      String     @default("local")
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   title       String
   description String?
   status      TaskStatus @default(TODO)
@@ -39,10 +62,13 @@ model Task {
   sourceId    String?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  @@index([userId, status])
 }
 
 model ActionItem {
   id              String   @id @default(cuid())
+  userId          String   @default("local")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   summary         String
   reason          String
   category        String
@@ -53,24 +79,37 @@ model ActionItem {
   sourceId        String
   requiresAction  Boolean
   suggestedAction String?
+  sourceTitle     String?
+  sourceFrom      String?
+  sourceAt        DateTime?
+  sourceUrl       String?
   createdAt       DateTime @default(now())
-  @@unique([sourceType, sourceId])
+  @@unique([userId, sourceType, sourceId])
 }
 
 model PendingAction {
   id          String              @id @default(cuid())
+  userId      String              @default("local")
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   toolName    String
   arguments   String
   explanation String
-  status      PendingActionStatus @default(PENDING)
+  status      PendingActionStatus @default(PENDING_APPROVAL)
+  requestedBy String              @default("agent")
+  sourceRef   String?
   createdAt   DateTime            @default(now())
+  decidedAt   DateTime?
   executedAt  DateTime?
+  completedAt DateTime?
   error       String?
   result      String?
+  @@index([userId, status])
 }
 
 model Document {
   id            String   @id @default(cuid())
+  userId        String   @default("local")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   filename      String
   extractedText String
   createdAt     DateTime @default(now())
@@ -78,22 +117,86 @@ model Document {
 
 model ProcessedSource {
   id          String   @id @default(cuid())
+  userId      String   @default("local")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   sourceType  String
   sourceId    String
   processedAt DateTime @default(now())
-  @@unique([sourceType, sourceId])
+  @@unique([userId, sourceType, sourceId])
 }
 
 model GoogleConnection {
-  id                    String   @id @default("single-user")
+  id                    String   @id @default(cuid())
+  userId                String   @unique @default("local")
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   email                 String?
   encryptedRefreshToken String
   scope                 String
   connectedAt           DateTime @default(now())
 }
 
+/// Fallback Codex thread per user, used when a brief runs outside a conversation.
 model AgentSession {
-  id        String   @id @default("default")
+  id        String   @id @default(cuid())
+  userId    String   @unique @default("local")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   threadId  String
   updatedAt DateTime @updatedAt
+}
+
+model Conversation {
+  id        String        @id @default(cuid())
+  userId    String        @default("local")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  /** Codex thread backing this conversation; null until the first live turn. */
+  threadId  String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  ChatMessage[]
+  @@index([userId, updatedAt])
+}
+
+model ChatMessage {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  /** "message" for a normal turn, "brief" when the assistant reply is a daily brief. */
+  kind           String       @default("message")
+  content        String
+  /** JSON: { activity?: string[]; proposalIds?: string[]; model?: string; error?: string; sections?: BriefSection[] } */
+  meta           String?
+  createdAt      DateTime     @default(now())
+  @@index([conversationId, createdAt])
+}
+
+/// A client device registered for push notifications (APNs / FCM token). Registration is idempotent per token.
+model Device {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform  String
+  token     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId])
+}
+
+/// Non-secret state of a user's ChatGPT (Codex) connection. Credentials never live here:
+/// they stay in the user's isolated Codex home on disk, which IRO never reads.
+model ChatGptConnection {
+  userId         String    @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status         String    @default("disconnected")
+  accountEmail   String?
+  accountType    String?
+  planType       String?
+  /// JSON RateLimitsSummary (every field optional).
+  lastRateLimits String?
+  /// Normalized code only (LOGIN_TIMEOUT, CODEX_UNAVAILABLE, …), never a raw message.
+  lastError      String?
+  connectedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
 }

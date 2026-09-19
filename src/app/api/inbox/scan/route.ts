@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { scanInbox } from "@/lib/analysis/brief";
-import { rejectUnsafeMutation } from "@/lib/http/local";
+import { handle, rejectUnsafeMutation } from "@/lib/http/local";
+import { currentUserId } from "@/lib/auth/user";
 
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const blocked = rejectUnsafeMutation(request);
   if (blocked) return blocked;
-  try { return NextResponse.json({ items: await scanInbox() }); }
-  catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Inbox scan failed" }, { status: 400 }); }
+  return handle(async () => NextResponse.json({ items: await scanInbox(await currentUserId()) }));
 }

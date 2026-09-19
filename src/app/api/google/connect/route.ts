@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { GOOGLE_SCOPES, oauthClient } from "@/lib/google/oauth";
+import { jsonError } from "@/lib/http/local";
 
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
@@ -11,6 +12,6 @@ export async function GET(request: NextRequest) {
     response.cookies.set("daypilot_google_oauth_state", state, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", maxAge: 600, path: "/" });
     return response;
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Google setup failed" }, { status: 400 });
+    return jsonError(error);
   }
 }

@@ -1,0 +1,74 @@
+/* ------------------------------------------------------------------
+   Base: reset, typography, accessibility helpers, motion
+   ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-width: 320px; overflow-x: hidden;
+  background: var(--bg-app); color: var(--text-primary);
+  background-image:
+    radial-gradient(70vw 70vh at 5% -5%, var(--canvas-blue) 0%, transparent 62%),
+    radial-gradient(60vw 60vh at 100% 5%, var(--canvas-lavender) 0%, transparent 62%),
+    radial-gradient(60vw 60vh at 75% 105%, var(--canvas-mint) 0%, transparent 62%),
+    radial-gradient(45vw 45vh at 10% 95%, var(--canvas-lime) 0%, transparent 65%);
+  background-attachment: fixed;
+  font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01", "tnum" 0;
+}
+h1, h2, h3, h4, p, dl, dd, dt, ul, ol, figure { margin: 0; }
+/* Titles carry the voice (Poppins); everything operated stays in Roboto. */
+h1, h2, .display { font-family: var(--font-display); font-weight: 600; letter-spacing: var(--tracking-title); }
+h3 { font-family: var(--font-display); font-weight: 500; }
+.caps { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
+/* Glass: a frosted white sheet with a bright hairline. */
+.glass { background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+
+ul, ol { padding: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: not-allowed; }
+img, svg { display: block; }
+svg { flex: none; }
+code, kbd { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg-active); padding: 1px 5px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+/* Text utilities */
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-sm { font-size: var(--text-sm); }
+.text-xs { font-size: var(--text-xs); }
+.tabular { font-variant-numeric: tabular-nums; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label {
+  display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: var(--tracking-caps); text-transform: uppercase;
+}
+
+/* Accessibility */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 12px; top: -56px; z-index: 100; background: var(--bg-surface); color: var(--brand-dark);
+  padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); font-size: var(--text-sm); font-weight: 500;
+  box-shadow: var(--shadow-sm); transition: top var(--duration) var(--ease);
+}
+.skip-link:focus { top: 12px; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: none; box-shadow: var(--focus-ring);
+}
+
+/* Motion */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.spin { animation: spin 1s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

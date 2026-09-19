@@ -2,22 +2,74 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, FileText, UploadCloud } from "lucide-react";
-import { EmptyState, ItemCard, PageHeading, SectionTitle, type Item } from "./ui";
+import { requestJson, toClientError, ClientError } from "@/lib/client/api";
+import { useI18n } from "@/lib/i18n/context";
+import { ItemCard } from "./ui/item-card";
+import { PageHeader } from "./layout/page-header";
+import { Button, LinkButton } from "./ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { EmptyState, ErrorState, LoadingState, SuccessNote } from "./ui/states";
+import type { Item } from "./ui/types";
 
 type DocumentRecord = { id: string; filename: string; extractedText: string; createdAt: string };
+type UploadResult = { document: Pick<DocumentRecord, "id" | "filename" | "createdAt">; analysis: { requiresAction: boolean } };
+
 export function DocumentsClient({ documents, items }: { documents: DocumentRecord[]; items: Item[] }) {
   const router = useRouter();
+  const { t, format } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ClientError | null>(null);
   const [success, setSuccess] = useState("");
+
   async function upload(file: File | undefined) {
     if (!file) return;
-    setBusy(true); setError(""); setSuccess("");
-    try { const form = new FormData(); form.set("file", file); const response = await fetch("/api/documents/upload", { method: "POST", body: form }); const result = await response.json(); if (!response.ok) throw new Error(result.error); setSuccess(`${result.document.filename} analyzed. ${result.analysis.requiresAction ? "An action item was created." : "No action required."}`); router.refresh(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Upload failed"); }
+    setBusy(true); setError(null); setSuccess("");
+    try {
+      const form = new FormData(); form.set("file", file);
+      const result = await requestJson<UploadResult>("/api/v1/documents", { method: "POST", body: form });
+      setSuccess(t.documents.analyzed(result.document.filename, result.analysis.requiresAction));
+      router.refresh();
+    } catch (cause) { setError(toClientError(cause)); }
     finally { setBusy(false); if (input.current) input.current.value = ""; }
   }
-  return <><PageHeading eyebrow="SOURCES / DOCUMENTS" title="Documents" description="Drop a PDF to turn an explicit request or deadline into a clear action." action={<a className="secondary-button" href="/api/documents/demo-pdf"><Download size={16}/> Download demo PDF</a>}/><div className={`drop-zone ${dragging ? "dragging" : ""}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); void upload(event.dataTransfer.files[0]); }}><div className="drop-icon"><UploadCloud size={28}/></div><h2>{busy ? "Analyzing PDF..." : "Drop your PDF here"}</h2><p>Text based PDFs up to 10 MB. Files stay on this computer.</p><button className="secondary-button" onClick={() => input.current?.click()} disabled={busy}>Choose file</button><input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(event) => void upload(event.target.files?.[0])}/></div>{error && <div className="error-box">{error}</div>}{success && <div className="success-box">{success}</div>}<div className="documents-grid"><section className="panel"><SectionTitle title="Stored documents" count={documents.length}/>{documents.length ? documents.map((document) => <div className="document-row" key={document.id}><FileText size={19}/><div><strong>{document.filename}</strong><p>{document.extractedText.slice(0, 180)}{document.extractedText.length > 180 ? "…" : ""}</p></div></div>) : <EmptyState icon={FileText} title="No PDFs yet" detail="Upload a PDF or try the downloadable demo file."/>}</section><section className="panel"><SectionTitle title="Document actions" count={items.length}/>{items.length ? <div className="item-list">{items.map((item) => <ItemCard key={item.id} item={item}/>)}</div> : <EmptyState title="No document actions" detail="Explicit requests from analyzed PDFs appear here."/>}</section></div></>;
+
+  return <div className="stack stack-lg">
+    <PageHeader title={t.documents.title} description={t.documents.description}
+      actions={<LinkButton href="/api/documents/demo-pdf"><Download aria-hidden="true"/> {t.documents.demoPdf}</LinkButton>}/>
+
+    <div className={`dropzone ${dragging ? "dragging" : ""} ${busy ? "busy" : ""}`.replace(/\s+/g, " ").trim()} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); void upload(event.dataTransfer.files[0]); }}>
+      <span className="icon-tile icon-tile-brand dropzone-icon"><UploadCloud aria-hidden="true"/></span>
+      {busy ? <LoadingState label={t.documents.extracting}/> : <div className="dropzone-copy"><strong>{t.documents.drop}</strong><span>{t.documents.dropDetail}</span></div>}
+      <Button onClick={() => input.current?.click()} disabled={busy}>{t.documents.choose}</Button>
+      <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={(event) => void upload(event.target.files?.[0])} aria-label={t.documents.chooseAria}/>
+    </div>
+    <ErrorState error={error}/>
+    {success && <SuccessNote>{success}</SuccessNote>}
+
+    <div className="grid grid-stretch">
+      <Card as="section" className="col-5" aria-labelledby="stored-docs">
+        <CardHeader><CardTitle id="stored-docs" count={documents.length} small>{t.documents.stored}</CardTitle></CardHeader>
+        <CardContent flush>
+          {documents.length ? <div className="rows">{documents.map((document) => <div className="row" key={document.id}>
+            <span className="icon-tile"><FileText aria-hidden="true"/></span>
+            <div className="row-main">
+              <span className="row-title">{document.filename}</span>
+              <span className="row-meta">{format.when(document.createdAt)}</span>
+              <p className="row-text doc-excerpt">{document.extractedText.slice(0, 180)}{document.extractedText.length > 180 ? "…" : ""}</p>
+            </div>
+          </div>)}</div>
+            : <EmptyState compact icon={FileText} title={t.documents.noPdfTitle} detail={t.documents.noPdfDetail} action={<LinkButton size="sm" href="/api/documents/demo-pdf"><Download aria-hidden="true"/> {t.documents.downloadDemo}</LinkButton>}/>}
+        </CardContent>
+      </Card>
+      <Card as="section" className="col-7" aria-labelledby="doc-actions">
+        <CardHeader><CardTitle id="doc-actions" count={items.length} small>{t.documents.actions}</CardTitle></CardHeader>
+        <CardContent flush>
+          {items.length ? <div className="rows">{items.map((item) => <ItemCard key={item.id} item={item}/>)}</div>
+            : <EmptyState compact title={t.documents.noActionsTitle} detail={t.documents.noActionsDetail}/>}
+        </CardContent>
+      </Card>
+    </div>
+  </div>;
 }

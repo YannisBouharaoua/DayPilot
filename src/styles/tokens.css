@@ -1,0 +1,137 @@
+/* ------------------------------------------------------------------
+   IRO design tokens — soft glass
+   A pale, cool gradient (blue · lavender · mint) under frosted-glass
+   surfaces. Royal blue is the action color, neon lime the highlighter,
+   ink is deep navy. Poppins carries the voice (titles), Roboto does the
+   work (text, controls). No orange, no peach, ever.
+   Every color in the app resolves to a token defined here.
+   ------------------------------------------------------------------ */
+:root {
+  /* Canvas: the gradient the glass sits on */
+  --canvas: #eef1f9;
+  --canvas-blue: #cfdcff;
+  --canvas-lavender: #e2d9fb;
+  --canvas-mint: #d3f2e6;
+  --canvas-lime: #eefbc4;
+  --bg-app: var(--canvas);
+  --bg-surface: rgba(255, 255, 255, 0.62);
+  --bg-solid: #ffffff;
+  --bg-sidebar: rgba(255, 255, 255, 0.42);
+  --bg-muted: rgba(255, 255, 255, 0.45);
+  --bg-hover: rgba(255, 255, 255, 0.7);
+  --bg-active: rgba(22, 24, 43, 0.06);
+
+  /* Glass */
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-blur: blur(18px) saturate(1.35);
+  --glass-shadow: 0 10px 40px rgba(38, 48, 99, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Ink */
+  --text-primary: #16182b;
+  --text-secondary: #575b74;
+  --text-muted: #8a8ea3;
+  --text-on-brand: #ffffff;
+  --text-on-lime: #16182b;
+
+  /* Rules */
+  --border-subtle: rgba(22, 24, 43, 0.07);
+  --border-strong: rgba(22, 24, 43, 0.14);
+  --border-input: rgba(22, 24, 43, 0.12);
+
+  /* Royal blue: the action color */
+  --brand-dark: #0245ec;
+  --brand-dark-hover: #0238c2;
+  --brand-dark-soft: #e6ecfd;
+  --blue: #0245ec;
+  --blue-ink: #0a3bb8;
+  --blue-soft: #e6ecfd;
+  --lavender: #8f8ff5;
+  --lavender-soft: #eeeefe;
+
+  /* Neon lime: the highlighter for what waits for you */
+  --brand: #d9ff3a;
+  --brand-hover: #ccf522;
+  --brand-soft: #f2ffb8;
+  --brand-ink: #3d4b00;
+  --brand-ring: rgba(2, 69, 236, 0.25);
+  --lime: #d9ff3a;
+  --lime-soft: #f2ffb8;
+  --lime-ink: #3d4b00;
+
+  /* Semantic — attention is lime, danger is red, progress is blue */
+  --danger: #d4243a;
+  --danger-hover: #b41c30;
+  --danger-soft: #fce6ea;
+  --danger-ink: #9e1a2c;
+  --warning: #c4e600;
+  --warning-soft: #f2ffb8;
+  --warning-ink: #3d4b00;
+  --success: #1f9a63;
+  --success-soft: #dff5ea;
+  --success-ink: #177a4d;
+  --info: #0245ec;
+  --info-soft: #e6ecfd;
+  --info-ink: #0a3bb8;
+
+  /* Radii — soft, generous */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+
+  /* Shadows: glass floats a little */
+  --shadow-xs: 0 1px 2px rgba(38, 48, 99, 0.04);
+  --shadow-sm: 0 8px 30px rgba(38, 48, 99, 0.08);
+  --shadow-modal: 0 30px 70px rgba(38, 48, 99, 0.22), 0 1px 2px rgba(38, 48, 99, 0.08);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Type scale */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+  --leading-tight: 1.15;
+  --leading-normal: 1.55;
+  --tracking-tight: -0.01em;
+  --tracking-title: -0.02em;
+  --tracking-caps: 0.09em;
+
+  /* Fonts (injected by next/font) */
+  --font-sans: var(--font-roboto, Roboto), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-poppins, Poppins), var(--font-roboto, Roboto), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px var(--brand-ring);
+  --focus-ring-dark: 0 0 0 3px rgba(22, 24, 43, 0.2);
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --topbar-height: 60px;
+  --content-max: 1240px;
+  --content-narrow: 860px;
+  --control-height: 40px;
+  --control-height-lg: 46px;
+}

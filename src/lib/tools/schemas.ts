@@ -12,3 +12,4 @@ export const readSchemas = {
 } as const;
 export const toolSchemas = { ...readSchemas, ...writeSchemas };
 export type ToolName = keyof typeof toolSchemas;
+export const readToolNames = Object.keys(readSchemas) as (keyof typeof readSchemas)[];

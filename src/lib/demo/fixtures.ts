@@ -1,24 +1,33 @@
+function localTime(hour: number, minute = 0) {
+  const date = new Date();
+  date.setHours(hour, minute, 0, 0);
+  return date.toISOString();
+}
+
+// Local noon keeps relative demo deadlines on the user's calendar day.
+const demoReceivedAt = localTime(12);
+
 export const demoEmails = [
   {
     id: "demo-confirm-saturday",
     from: "Acme Academy <team@acme.example>",
     subject: "Saturday availability",
     body: "Can you confirm your availability for Saturday before Friday?",
-    receivedAt: "2026-09-17T09:00:00.000Z",
+    receivedAt: demoReceivedAt,
   },
   {
     id: "demo-invoice-autocharge",
     from: "Billing <billing@example.test>",
     subject: "Your €82 invoice",
     body: "Your €82 invoice will be automatically charged tomorrow.",
-    receivedAt: "2026-09-17T10:00:00.000Z",
+    receivedAt: demoReceivedAt,
   },
   {
     id: "demo-promotion",
     from: "Deals <deals@example.test>",
     subject: "Weekend sale",
     body: "50% off this weekend.",
-    receivedAt: "2026-09-17T11:00:00.000Z",
+    receivedAt: demoReceivedAt,
   },
 ] as const;
 
@@ -29,6 +38,6 @@ export const demoDocument = {
 } as const;
 
 export const demoCalendar = [
-  { id: "demo-dentist", title: "Dentist", start: "2026-09-18T10:00:00+02:00", end: "2026-09-18T10:30:00+02:00" },
-  { id: "demo-gym", title: "Gym", start: "2026-09-18T18:30:00+02:00", end: "2026-09-18T19:30:00+02:00" },
+  { id: "demo-dentist", title: "Dentist", start: localTime(10), end: localTime(10, 30) },
+  { id: "demo-gym", title: "Gym", start: localTime(18, 30), end: localTime(19, 30) },
 ] as const;

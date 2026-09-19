@@ -6,7 +6,7 @@ import { extractPdfText } from "@/lib/documents/pdf";
 
 describe("structured source classification", () => {
   it("marks a requested reply with an explicit deadline as actionable", () => {
-    const result = classifyDemoEmail({ ...demoEmails[0] });
+    const result = classifyDemoEmail({ ...demoEmails[0], receivedAt: "2026-09-17T09:00:00.000Z" });
     expect(result.requiresAction).toBe(true);
     expect(result.category).toBe("reply");
     expect(result.deadline).toBe("2026-09-18");

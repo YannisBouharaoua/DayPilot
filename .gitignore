@@ -1,5 +1,6 @@
 node_modules/
 .next/
+next-env.d.ts
 .env.local
 .env
 *.db
@@ -12,3 +13,11 @@ coverage/
 .DS_Store
 src/generated/prisma/
 tmp/
+
+# Per-user Codex homes (credentials + threads); never commit
+.iro/
+
+# Compiled MCP server (scripts/build-mcp.mjs)
+dist/
+.env.local.pre-postgres
+dev.db.*

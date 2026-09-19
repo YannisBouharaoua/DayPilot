@@ -1,8 +1,11 @@
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
+import { currentUserId } from "@/lib/auth/user";
+import { googleStatus } from "@/lib/status/connections";
+import { isDemoMode } from "@/lib/runtime/mode";
 
 export const runtime = "nodejs";
-export async function GET() {
-  const connection = await db.googleConnection.findUnique({ where: { id: "single-user" }, select: { email: true, connectedAt: true } });
-  return NextResponse.json({ connected: !!connection, email: connection?.email ?? null, demo: process.env.DAYPILOT_DEMO !== "false", configured: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET && !!process.env.DAYPILOT_ENCRYPTION_KEY });
+export async function GET(request: NextRequest) {
+  const fresh = request.nextUrl.searchParams.get("fresh") === "1";
+  const status = await googleStatus(await currentUserId(), { fresh });
+  return NextResponse.json({ ...status, connected: status.google.state === "connected", demo: isDemoMode() });
 }
