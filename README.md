@@ -1,10 +1,8 @@
-# IRO
+# DayPilot (IRO)
 
 **An agentic personal operations assistant that turns emails, documents and deadlines into concrete actions.**
 
 IRO is a local-first, single-user application. Ask **“Check what needs my attention.”** It checks useful sources, explains what matters, and prepares actions for your review. The agent can propose a Gmail draft, an email send, a calendar change, or a task; every write waits for your approval, and each approval button says exactly what will happen (**Create draft**, **Approve & send**, **Create event**).
-
-> **Demo GIF / video placeholder:** add a short recording of the Daily Brief, PDF upload, and approval flow here.
 
 ## Why
 
@@ -84,13 +82,9 @@ Everything the web app does goes through the versioned API at <code>/api/v1</cod
     npm test
     npm run build
 
-Prisma migration files live in <code>prisma/migrations</code> (PostgreSQL baseline; the pre-2026-09-19 SQLite history is archived in <code>prisma/migrations-sqlite</code>); run <code>npm run db:migrate</code> after pulling a new migration, <code>npm run db:deploy</code> on a shared branch. <code>DATABASE_URL</code> is the pooled runtime endpoint, <code>DIRECT_URL</code> the direct endpoint Prisma Migrate needs; see <code>docs/notes/2026-09-19-postgres-migration.md</code>. Tests: <code>npm test</code> (unit, no database), <code>npm run test:db</code> (local PostgreSQL, database name must contain <code>test</code>), <code>npm run test:neon</code> (dedicated Neon branch, manual). Uploaded PDFs are in the ignored <code>uploads/</code> directory. The tracked <code>output/pdf/demo-administrative-document.pdf</code> is a fictional sample. Environment values belong in ignored <code>.env.local</code>.
+Prisma migration files live in <code>prisma/migrations</code> (PostgreSQL baseline; the pre-2026-09-19 SQLite history is archived in <code>prisma/migrations-sqlite</code>); run <code>npm run db:migrate</code> after pulling a new migration, <code>npm run db:deploy</code> on a shared branch. <code>DATABASE_URL</code> is the pooled runtime endpoint, <code>DIRECT_URL</code> the direct endpoint Prisma Migrate needs; see <code>docs/notes/2026-09-19-postgres-migration.md</code>. Tests: <code>npm test</code> (unit, no database), <code>npm run test:db</code> (local PostgreSQL, database name must contain <code>test</code>), <code>npm run test:neon</code> (dedicated Neon branch, manual). Uploaded PDFs are in the ignored <code>uploads/</code> directory. The tracked <code>output/pdf/demo-administrative-document.pdf</code> is a fictional sample. Environment values belong in ignored <code>.env.local</code>; start from <code>.env.example</code>.
 
 **Stack:** Next.js 16 App Router, React 19, strict TypeScript, Prisma 7, PostgreSQL (Neon), Zod, Google APIs, Codex App Server, MCP, pdf-parse, Vitest, ESLint. No Docker service is required.
-
-## Screenshots
-
-> **Screenshot placeholders:** dashboard after a brief; document upload and analysis; editable PendingAction; Settings connections.
 
 ## Roadmap
 
